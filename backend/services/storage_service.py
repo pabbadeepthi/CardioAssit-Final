@@ -73,6 +73,96 @@ class DiskStorage(BaseStorage):
         return os.path.exists(file_path)
 
 
+class GridFSStorage(BaseStorage):
+    """
+    MongoDB GridFS storage implementation.
+    Stores files inside MongoDB Atlas using the existing DATABASE_URL.
+    Keeps files private, fully persistent, and accessible only via authenticated endpoints.
+    """
+    def __init__(self, db=None):
+        self._db = db
+        self._fs = None
+
+    @property
+    def fs(self):
+        if self._fs is not None:
+            return self._fs
+        if self._db is None:
+            from database.db import get_db
+            self._db = get_db()
+        if self._db is None:
+            raise RuntimeError("Database connection not available for GridFS storage. Verify DATABASE_URL.")
+        import gridfs
+        self._fs = gridfs.GridFS(self._db)
+        return self._fs
+
+    def save_file(self, file_source, stored_filename, content_type=None):
+        if not content_type:
+            content_type, _ = mimetypes.guess_type(stored_filename)
+            content_type = content_type or 'application/octet-stream'
+
+        try:
+            # Remove any existing file with this filename to avoid duplicate versions
+            for existing in self.fs.find({"filename": stored_filename}):
+                self.fs.delete(existing._id)
+
+            metadata = {'contentType': content_type}
+
+            if isinstance(file_source, str):
+                with open(file_source, 'rb') as f:
+                    self.fs.put(f, filename=stored_filename, metadata=metadata)
+            elif hasattr(file_source, 'read'):
+                if hasattr(file_source, 'seek'):
+                    file_source.seek(0)
+                self.fs.put(file_source, filename=stored_filename, metadata=metadata)
+            elif isinstance(file_source, bytes):
+                self.fs.put(file_source, filename=stored_filename, metadata=metadata)
+            return stored_filename
+        except Exception as e:
+            print(f"GridFSStorage upload error for {stored_filename}: {e}")
+            raise
+
+    def serve_file(self, stored_filename, download_name=None):
+        try:
+            grid_out = self.fs.find_one({"filename": stored_filename})
+            if grid_out is None:
+                return None
+            meta = getattr(grid_out, 'metadata', {}) or {}
+            content_type = meta.get('contentType') or getattr(grid_out, 'contentType', None)
+            if not content_type:
+                content_type, _ = mimetypes.guess_type(stored_filename)
+                content_type = content_type or 'application/pdf'
+
+            body_bytes = grid_out.read()
+            buf = io.BytesIO(body_bytes)
+            return send_file(
+                buf,
+                mimetype=content_type,
+                as_attachment=False,
+                download_name=download_name or stored_filename
+            )
+        except Exception as e:
+            print(f"GridFS storage error retrieving {stored_filename}: {e}")
+            return None
+
+    def delete_file(self, stored_filename):
+        try:
+            deleted = False
+            for grid_out in self.fs.find({"filename": stored_filename}):
+                self.fs.delete(grid_out._id)
+                deleted = True
+            return True
+        except Exception as e:
+            print(f"Warning: GridFS failed to delete {stored_filename}: {e}")
+            return False
+
+    def file_exists(self, stored_filename):
+        try:
+            return self.fs.exists({"filename": stored_filename})
+        except Exception:
+            return False
+
+
 class R2Storage(BaseStorage):
     """
     Cloudflare R2 (S3-compatible) storage implementation.
@@ -155,54 +245,92 @@ class R2Storage(BaseStorage):
 
 _storage_instance = None
 
+def reset_storage():
+    """Resets the active storage singleton instance."""
+    global _storage_instance
+    _storage_instance = None
+
 def get_storage():
     """
     Factory function returning the configured storage backend:
-    - R2Storage if Cloudflare R2 credentials (R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET_NAME) are set.
-    - DiskStorage fallback for local development or when explicit persistent disk is configured.
-    - In production (Render or FLASK_ENV=production), persistent storage is strictly required.
+    - GridFSStorage if STORAGE_BACKEND == 'mongodb_gridfs' (or 'gridfs')
+      (Uses existing MongoDB Atlas connection via DATABASE_URL).
+    - R2Storage if STORAGE_BACKEND in ('r2', 's3') or Cloudflare R2 credentials are set.
+    - In production (Render or FLASK_ENV=production), persistent storage is strictly required:
       Silent fallback to ephemeral DiskStorage is blocked.
+    - In local development, falls back to DiskStorage if no remote/GridFS backend is requested.
     """
     global _storage_instance
     if _storage_instance is not None:
         return _storage_instance
 
     is_production = os.getenv('FLASK_ENV', 'development').lower() == 'production' or bool(os.getenv('RENDER'))
+    backend_choice = os.getenv('STORAGE_BACKEND', '').strip().lower()
 
-    r2_account_id = os.getenv('R2_ACCOUNT_ID')
-    r2_access_key = os.getenv('R2_ACCESS_KEY_ID')
-    r2_secret_key = os.getenv('R2_SECRET_ACCESS_KEY')
-    r2_bucket = os.getenv('R2_BUCKET_NAME')
-
-    if r2_account_id and r2_access_key and r2_secret_key and r2_bucket:
+    # 1. MongoDB GridFS Storage Backend
+    if backend_choice in ('mongodb_gridfs', 'gridfs'):
         try:
-            _storage_instance = R2Storage(
-                account_id=r2_account_id,
-                access_key_id=r2_access_key,
-                secret_access_key=r2_secret_key,
-                bucket_name=r2_bucket
-            )
-            print("Storage initialized: Cloudflare R2 (S3-compatible)")
+            from database.db import get_db
+            db = get_db()
+            if db is None and is_production:
+                raise RuntimeError("Database connection not established. Verify DATABASE_URL.")
+            _storage_instance = GridFSStorage(db=db)
+            print("Storage initialized: MongoDB Atlas GridFS")
             return _storage_instance
         except Exception as e:
             if is_production:
                 raise RuntimeError(
-                    f"CRITICAL STORAGE CONFIGURATION ERROR: Failed to initialize Cloudflare R2 storage in production: {e}. "
-                    "Ensure R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, and R2_BUCKET_NAME are valid."
+                    f"CRITICAL STORAGE CONFIGURATION ERROR: Failed to initialize MongoDB GridFS storage in production: {e}. "
+                    "Ensure DATABASE_URL is valid and MongoDB Atlas is reachable."
                 )
-            print(f"Warning: Failed to initialize Cloudflare R2 storage: {e}. Falling back to DiskStorage.")
+            print(f"Warning: Failed to initialize GridFS storage: {e}. Falling back to DiskStorage.")
 
-    # Check if persistent disk is explicitly mounted (e.g. Render Starter persistent disk)
+    # 2. Cloudflare R2 / S3 Object Storage Backend
+    r2_account_id = os.getenv('R2_ACCOUNT_ID')
+    r2_access_key = os.getenv('R2_ACCESS_KEY_ID')
+    r2_secret_key = os.getenv('R2_SECRET_ACCESS_KEY')
+    r2_bucket = os.getenv('R2_BUCKET_NAME')
+    has_r2_credentials = bool(r2_account_id and r2_access_key and r2_secret_key and r2_bucket)
+
+    if backend_choice in ('r2', 'cloudflare_r2', 's3') or (not backend_choice and has_r2_credentials):
+        if has_r2_credentials:
+            try:
+                _storage_instance = R2Storage(
+                    account_id=r2_account_id,
+                    access_key_id=r2_access_key,
+                    secret_access_key=r2_secret_key,
+                    bucket_name=r2_bucket
+                )
+                print("Storage initialized: Cloudflare R2 (S3-compatible)")
+                return _storage_instance
+            except Exception as e:
+                if is_production:
+                    raise RuntimeError(
+                        f"CRITICAL STORAGE CONFIGURATION ERROR: Failed to initialize Cloudflare R2 storage in production: {e}. "
+                        "Ensure R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, and R2_BUCKET_NAME are valid."
+                    )
+                print(f"Warning: Failed to initialize Cloudflare R2 storage: {e}. Falling back to DiskStorage.")
+        elif is_production:
+            raise RuntimeError(
+                "CRITICAL STORAGE CONFIGURATION ERROR: STORAGE_BACKEND is set to 'r2' but R2 credentials are incomplete. "
+                "Please configure R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, and R2_BUCKET_NAME."
+            )
+
+    # 3. Production check: Block silent fallback to local ephemeral disk
+    if is_production:
+        disk_mount = os.getenv('PERSISTENT_DISK_PATH')
+        allow_disk_in_prod = os.getenv('ALLOW_DISK_STORAGE_IN_PRODUCTION', 'false').lower() in ('true', '1')
+
+        if not disk_mount and not allow_disk_in_prod:
+            raise RuntimeError(
+                "CRITICAL STORAGE CONFIGURATION ERROR: Persistent storage is required in production on Render. "
+                "Render Free container filesystems are ephemeral and reset on restart, causing uploaded patient documents to be lost. "
+                "Please configure STORAGE_BACKEND=mongodb_gridfs (recommended with MongoDB Atlas DATABASE_URL), "
+                "or configure Cloudflare R2 (R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET_NAME), "
+                "or set PERSISTENT_DISK_PATH=/path/to/mount (or ALLOW_DISK_STORAGE_IN_PRODUCTION=true) if using a paid persistent Render disk."
+            )
+
+    # 4. Local development fallback (or explicit persistent disk in production)
     disk_mount = os.getenv('PERSISTENT_DISK_PATH')
-    allow_disk_in_prod = os.getenv('ALLOW_DISK_STORAGE_IN_PRODUCTION', 'false').lower() in ('true', '1')
-
-    if is_production and not disk_mount and not allow_disk_in_prod:
-        raise RuntimeError(
-            "CRITICAL STORAGE CONFIGURATION ERROR: Persistent storage is required in production on Render. "
-            "Render Free container filesystems are ephemeral and reset on restart, causing uploaded patient documents to be lost. "
-            "Please configure Cloudflare R2 (R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET_NAME), "
-            "or set PERSISTENT_DISK_PATH=/path/to/mount (or ALLOW_DISK_STORAGE_IN_PRODUCTION=true) if using a paid persistent Render disk."
-        )
-
     _storage_instance = DiskStorage(upload_folder=disk_mount)
     return _storage_instance

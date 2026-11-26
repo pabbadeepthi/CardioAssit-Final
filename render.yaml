@@ -24,7 +24,10 @@ services:
         # Set to your Cloudflare Pages domain (e.g. https://cardioassist.pages.dev)
       - key: ADMIN_API_KEY
         generateValue: true
-      # Optional Cloudflare R2 Persistent Storage (10 GB free S3-compatible storage)
+      # Persistent Storage Backend: mongodb_gridfs (recommended for MongoDB Atlas, zero extra config needed)
+      - key: STORAGE_BACKEND
+        value: mongodb_gridfs
+      # Optional Cloudflare R2 Persistent Storage (10 GB free S3-compatible storage if preferred over GridFS)
       - key: R2_ACCOUNT_ID
         sync: false
       - key: R2_ACCESS_KEY_ID
@@ -34,7 +37,7 @@ services:
       - key: R2_BUCKET_NAME
         sync: false
     # Note on Persistent Storage:
-    # On Render Free tier, disks are not supported. Use Cloudflare R2 (above) for zero-cost persistence.
+    # On Render Free tier, disks are not supported. MongoDB Atlas GridFS (above) provides free zero-config persistence.
     # If upgrading to Render Starter plan ($7/mo), you may uncomment the disk configuration below:
     # disk:
     #   name: cardioassist_uploads

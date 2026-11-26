@@ -46,22 +46,25 @@ The frontend and backend run on separate domains and communicate securely via JW
 
 ---
 
-## ☁️ Step 2: Persistent Report Storage on Cloudflare R2 (Free Tier)
+## ☁️ Step 2: Persistent Report Storage: MongoDB Atlas GridFS (Recommended)
 
-Render Free tier uses an ephemeral filesystem that clears whenever the container restarts or sleeps. Cloudflare R2 provides 10 GB of free, zero-egress S3-compatible persistent storage.
+Render Free tier uses an ephemeral container filesystem that clears whenever the service spins down or restarts. CardioAssist provides two persistent storage solutions:
 
-1. In the [Cloudflare Dashboard](https://dash.cloudflare.com/), navigate to **R2**.
-2. Click **Create bucket** &rarr; Name it `cardioassist-reports` &rarr; Click **Create Bucket**.
-3. Under **Account Details** on the R2 Overview page, copy your **Account ID**.
-4. In the right panel, click **Manage R2 API Tokens** &rarr; **Create API Token**:
-   - Token Name: `CardioAssist-Storage`
-   - Permissions: **Object Read & Write**
-   - Specify bucket: `cardioassist-reports`
-5. Copy the generated:
-   - **Access Key ID**
-   - **Secret Access Key**
+### Option A: MongoDB Atlas GridFS (Recommended — Zero Extra Setup)
+- Uses your existing MongoDB Atlas database connection (`DATABASE_URL`).
+- Requires **no additional cloud accounts**, buckets, or S3 API tokens.
+- Fully persistent, private, and seamlessly managed inside your MongoDB Atlas cluster.
+- Simply set:
+  ```text
+  STORAGE_BACKEND=mongodb_gridfs
+  ```
 
-*(Note: If you prefer local disk storage or Render Starter persistent disk, you can leave these R2 variables unset; the backend will automatically use `DiskStorage`)*.
+### Option B: Cloudflare R2 (S3-Compatible 10 GB Free Storage)
+If you prefer storing documents in an S3-compatible object store:
+1. In the [Cloudflare Dashboard](https://dash.cloudflare.com/), navigate to **R2** &rarr; Create bucket `cardioassist-reports`.
+2. Generate an API token with **Object Read & Write** permissions.
+3. Configure `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, and `R2_BUCKET_NAME`.
+4. Set `STORAGE_BACKEND=r2`.
 
 ---
 
@@ -104,7 +107,8 @@ Render Free tier uses an ephemeral filesystem that clears whenever the container
    | `FLASK_DEBUG` | `false` | Explicitly disables debug reloader |
    | `ADMIN_API_KEY` | *(secure random key)* | Protects restricted administrative actions |
    | `AUTO_SEED` | `false` | Prevents test overwrite on startup |
-   | `R2_ACCOUNT_ID` | *(your Cloudflare account id)* | Optional: Cloudflare R2 Account ID |
+   | `STORAGE_BACKEND` | `mongodb_gridfs` | Persistent storage: `mongodb_gridfs` (recommended) or `r2` |
+   | `R2_ACCOUNT_ID` | *(your Cloudflare account id)* | Optional: Cloudflare R2 Account ID (if using R2) |
    | `R2_ACCESS_KEY_ID` | *(your R2 access key id)* | Optional: Cloudflare R2 Access Key |
    | `R2_SECRET_ACCESS_KEY` | *(your R2 secret key)* | Optional: Cloudflare R2 Secret Key |
    | `R2_BUCKET_NAME` | `cardioassist-reports` | Optional: Cloudflare R2 Bucket Name |

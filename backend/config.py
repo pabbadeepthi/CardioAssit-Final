@@ -22,6 +22,9 @@ class Config:
     # Startup Seeding
     AUTO_SEED = os.getenv('AUTO_SEED', 'false').lower() in ('true', '1')
 
+    # Storage Backend Configuration: 'mongodb_gridfs', 'r2', or 'disk'
+    STORAGE_BACKEND = os.getenv('STORAGE_BACKEND', '').strip().lower()
+
     # Cloudflare R2 / S3 Object Storage (Persistent Reports)
     R2_ACCOUNT_ID = os.getenv('R2_ACCOUNT_ID', '')
     R2_ACCESS_KEY_ID = os.getenv('R2_ACCESS_KEY_ID', '')

@@ -61,3 +61,16 @@ def get_doctor_notes_collection():
 
 def get_revoked_tokens_collection():
     return db.revoked_tokens if db is not None else None
+
+_gridfs_instance = None
+
+def get_gridfs():
+    """Returns GridFS instance connected to the active MongoDB database."""
+    global _gridfs_instance
+    if _gridfs_instance is not None:
+        return _gridfs_instance
+    if db is not None:
+        import gridfs
+        _gridfs_instance = gridfs.GridFS(db)
+        return _gridfs_instance
+    return None
