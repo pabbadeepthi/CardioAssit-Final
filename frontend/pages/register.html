@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Register · CardioAssist</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body class="auth-page">
+  <div class="auth-wrap">
+    <a class="brand" href="../index.html">
+      <img src="../assets/images/logo.svg" alt="">
+      <div><strong>CardioAssist</strong><span>Registration</span></div>
+    </a>
+    <div class="auth-card">
+      <h1>Create Patient Account</h1>
+      <div id="formAlert" class="alert hidden"></div>
+      <form id="registerForm">
+        <div class="form-grid">
+          <div class="field full"><label for="name">Full name</label><input id="name" name="name" required placeholder="e.g. Rahul Verma"></div>
+          <div class="field full"><label for="email">Email</label><input id="email" name="email" type="email" required placeholder="name@example.com"></div>
+          <div class="field"><label for="password">Password</label><input id="password" name="password" type="password" required></div>
+          <div class="field"><label for="confirmPassword">Confirm password</label><input id="confirmPassword" name="confirmPassword" type="password" required></div>
+          
+          <!-- Patient demographic fields -->
+          <div class="field" id="ageField"><label for="age">Age</label><input id="age" name="age" type="number" min="1" max="120" value="45" required></div>
+          <div class="field" id="genderField"><label for="gender">Gender</label><select id="gender" name="gender"><option value="Male">Male</option><option value="Female">Female</option></select></div>
+          <div class="field full" id="doctorSelectGroup">
+            <label for="doctorSelect">Select Consulting Cardiologist (Optional)</label>
+            <select id="doctorSelect" name="doctor_id">
+              <option value="">-- Choose Cardiologist (or select later from Dashboard) --</option>
+            </select>
+            <span class="small muted">Your chosen doctor will review your reports and assessments.</span>
+          </div>
+
+          <div class="field full"><label for="phone">Phone</label><input id="phone" name="phone" required placeholder="+91 9876543210"></div>
+        </div>
+        <button class="btn btn-primary btn-block" type="submit" style="margin-top:1.25rem">Register as Patient</button>
+      </form>
+      <p class="small" style="margin-top:1rem"><a href="login.html">Back to sign in</a></p>
+      <p class="small muted" style="margin-top:0.5rem;font-size:0.8rem">Doctor accounts are provisioned securely by clinic administration.</p>
+    </div>
+  </div>
+  <script src="../js/config.js"></script>
+  <script src="../js/main.js"></script>
+  <script src="../js/auth.js"></script>
+</body>
+</html>

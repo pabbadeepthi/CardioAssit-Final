@@ -1,0 +1,42 @@
+services:
+  - type: web
+    name: cardioassist
+    env: python
+    region: oregon
+    plan: free
+    buildCommand: "pip install --upgrade pip && pip install -r backend/requirements.txt && python backend/setup_ocr.py"
+    startCommand: "gunicorn --workers 2 --bind 0.0.0.0:$PORT --timeout 120 --chdir backend app:app"
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.8
+      - key: FLASK_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+        # Point to your MongoDB Atlas connection string (Free Tier M0):
+        # e.g. mongodb+srv://<username>:<password>@cluster0.mongodb.net/cardioassist_app?retryWrites=true&w=majority
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRATION_HOURS
+        value: "24"
+      - key: CORS_ORIGINS
+        sync: false
+        # Set to your Cloudflare Pages domain (e.g. https://cardioassist.pages.dev)
+      - key: ADMIN_API_KEY
+        generateValue: true
+      # Optional Cloudflare R2 Persistent Storage (10 GB free S3-compatible storage)
+      - key: R2_ACCOUNT_ID
+        sync: false
+      - key: R2_ACCESS_KEY_ID
+        sync: false
+      - key: R2_SECRET_ACCESS_KEY
+        sync: false
+      - key: R2_BUCKET_NAME
+        sync: false
+    # Note on Persistent Storage:
+    # On Render Free tier, disks are not supported. Use Cloudflare R2 (above) for zero-cost persistence.
+    # If upgrading to Render Starter plan ($7/mo), you may uncomment the disk configuration below:
+    # disk:
+    #   name: cardioassist_uploads
+    #   mountPath: /opt/render/project/src/backend/uploads
+    #   sizeGB: 5

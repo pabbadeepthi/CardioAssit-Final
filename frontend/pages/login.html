@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in · CardioAssist</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body class="auth-page">
+  <div class="auth-wrap">
+    <a class="brand" href="../index.html">
+      <img src="../assets/images/logo.svg" alt="">
+      <div><strong>CardioAssist</strong><span>Sign in</span></div>
+    </a>
+    <div class="auth-card">
+      <h1>Welcome back</h1>
+      <div class="tabs">
+        <button type="button" id="tabPatient" class="active">Patient</button>
+        <button type="button" id="tabDoctor">Doctor</button>
+      </div>
+
+      <div id="formAlert" class="alert hidden"></div>
+      <form id="loginForm">
+        <input type="hidden" name="role" value="patient">
+        <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" required></div>
+        <div class="field" style="margin-top:0.8rem"><label for="password">Password</label><input id="password" name="password" type="password" required></div>
+        <button class="btn btn-primary btn-block" type="submit" style="margin-top:1rem">Sign in</button>
+      </form>
+      <p class="small" style="margin-top:1rem">New patient? <a href="register.html">Create an account</a></p>
+    </div>
+  </div>
+  <script src="../js/config.js"></script>
+  <script src="../js/main.js"></script>
+  <script src="../js/auth.js"></script>
+</body>
+</html>

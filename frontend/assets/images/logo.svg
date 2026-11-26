@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="CardioAssist heart mark">
+  <rect width="64" height="64" rx="16" fill="#E62945"/>
+  <path fill="#FFFFFF" d="M32 48s-14.5-9.2-14.5-20.2C17.5 21 22.2 17 27 17c2.7 0 4.7 1.2 5 3.2C32.3 18.2 34.3 17 37 17c4.8 0 9.5 4 9.5 10.8C46.5 38.8 32 48 32 48z"/>
+  <polyline fill="none" stroke="#FFE3E6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" points="12 34 20 34 23 28 27 40 31 24 35 36 38 34 52 34"/>
+</svg>

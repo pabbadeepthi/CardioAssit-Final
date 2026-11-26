@@ -1,0 +1,19 @@
+# CardioAssist Cloudflare Pages Route Configuration
+
+# Direct clean URLs
+/login                 /pages/login.html             301
+/register              /pages/register.html          301
+/doctor-dashboard      /pages/doctor-dashboard.html  301
+/patient-dashboard     /pages/patient-dashboard.html 301
+/reports               /pages/reports.html           301
+/new-assessment        /pages/new-assessment.html    301
+/assessment-results    /pages/assessment-results.html 301
+/patient-details       /pages/patient-details.html   301
+/patient-history       /pages/patient-history.html   301
+/patient-profile       /pages/patient-profile.html   301
+/follow-ups            /pages/follow-ups.html        301
+/model-analysis        /pages/model-analysis.html    301
+/doctor-patients       /pages/doctor-patients.html   301
+
+# Direct access to pages without .html extension
+/pages/:page           /pages/:page.html             301

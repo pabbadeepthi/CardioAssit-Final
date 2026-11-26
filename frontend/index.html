@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CardioAssist</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="landing">
+  <div class="landing-wrap">
+    <header class="landing-header">
+      <a class="brand landing-brand" href="index.html">
+        <img src="assets/images/logo.svg" alt="">
+        <div>
+          <strong>CardioAssist</strong>
+          <span>Cardiovascular care</span>
+        </div>
+      </a>
+      <nav class="landing-nav" aria-label="Sign in">
+        <a href="pages/login.html?role=doctor">Doctor sign in</a>
+        <a class="nav-quiet" href="pages/login.html?role=patient">Patient sign in</a>
+      </nav>
+    </header>
+
+    <section class="landing-hero">
+      <div class="hero-copy">
+        <p class="eyebrow">AI-assisted clinical decision support</p>
+        <h1>Understand cardiovascular risk with clarity.</h1>
+        <p class="lede">CardioAssist helps clinicians and patients review a model-generated risk score, contributing factors, and reported concerns — without replacing clinical judgment.</p>
+      </div>
+
+      <aside class="monitor" aria-hidden="true">
+        <div class="monitor-top">
+          <span class="monitor-dot"></span>
+          <span>Live rhythm</span>
+        </div>
+        <svg class="monitor-wave" viewBox="0 0 360 120" preserveAspectRatio="none">
+          <path d="M0,60 L40,60 L50,45 L60,75 L70,60 L130,60 L140,20 L155,110 L170,60 L250,60 L265,40 L280,80 L295,60 L360,60" 
+                fill="none" stroke="#E62945" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+            <animate attributeName="stroke-dashoffset" from="1000" to="0" dur="2.5s" repeatCount="indefinite" />
+            <animate attributeName="stroke-dasharray" values="1000, 1000" dur="2.5s" repeatCount="indefinite" />
+          </path>
+        </svg>
+
+      </aside>
+    </section>
+
+    <section class="landing-points">
+      <article>
+        <h2>Risk score</h2>
+        <p>The model’s estimated probability, shown with the validated Low, Moderate, or High category.</p>
+      </article>
+      <article>
+        <h2>Explanations</h2>
+        <p>SHAP factors show what contributed to a prediction. They are not proof of cause.</p>
+      </article>
+      <article>
+        <h2>Doctor review</h2>
+        <p>Clinical notes stay separate from the model output. The final decision belongs to the doctor.</p>
+      </article>
+    </section>
+
+    <p class="disclaimer">CardioAssist provides AI-assisted risk assessment and clinical decision support. It does not replace a doctor's diagnosis or clinical judgment. The final clinical decision belongs to the doctor.</p>
+  </div>
+  <script src="js/config.js"></script>
+  <script src="js/main.js"></script>
+
+</body>
+</html>

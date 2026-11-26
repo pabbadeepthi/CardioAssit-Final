@@ -1,0 +1,22 @@
+# Environment secrets
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Uploaded medical records (keep only .gitkeep)
+uploads/*
+!uploads/.gitkeep
+
+# Logs and test outputs
+*.log
+temp/

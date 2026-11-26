@@ -1,0 +1,31 @@
+version: '3.8'
+
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: cardioassist_web
+    restart: unless-stopped
+    ports:
+      - "5005:5005"
+    environment:
+      - PORT=5005
+      - DATABASE_URL=mongodb://mongo:27017/cardioassist_app
+      - SECRET_KEY=cardioassist_production_secure_secret_key_2026
+    depends_on:
+      - mongo
+    volumes:
+      - ./backend/uploads:/app/backend/uploads
+
+  mongo:
+    image: mongo:7.0
+    container_name: cardioassist_mongo
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+
+volumes:
+  mongo_data:

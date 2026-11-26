@@ -1,0 +1,54 @@
+# Version control
+.git/
+
+# Environment secrets and credentials
+.env
+.env.local
+.env.*.local
+!.env.example
+*.pem
+*.key
+*.cert
+
+# Python bytecode and caches
+__pycache__/
+**/__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Virtual environments and dependencies
+venv/
+env/
+ENV/
+.venv/
+node_modules/
+
+# Uploaded medical records and document storage (keep only .gitkeep)
+backend/uploads/*
+!backend/uploads/.gitkeep
+uploads/*
+!uploads/.gitkeep
+
+# Test data, generated files, and temporary outputs
+tests/test_data/
+*.log
+*.zip
+*.tar.gz
+test_*.json
+temp/
+backend/temp/
+
+# OS, IDE and Editor artifacts
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Windows process wrapper
+powershell.cmd
