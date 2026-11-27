@@ -16,4 +16,3 @@
 /doctor-patients       /pages/doctor-patients.html   301
 
 # Direct access to pages without .html extension
-/pages/:page           /pages/:page.html             301
