@@ -250,33 +250,39 @@ def reset_storage():
     global _storage_instance
     _storage_instance = None
 
-def get_storage():
+def get_storage(db=None):
     """
     Factory function returning the configured storage backend:
     - GridFSStorage if STORAGE_BACKEND == 'mongodb_gridfs' (or 'gridfs')
-      (Uses existing MongoDB Atlas connection via DATABASE_URL).
+      (Uses caller-supplied db, or existing MongoDB Atlas connection via DATABASE_URL).
     - R2Storage if STORAGE_BACKEND in ('r2', 's3') or Cloudflare R2 credentials are set.
     - In production (Render or FLASK_ENV=production), persistent storage is strictly required:
       Silent fallback to ephemeral DiskStorage is blocked.
     - In local development, falls back to DiskStorage if no remote/GridFS backend is requested.
     """
     global _storage_instance
-    if _storage_instance is not None:
+    if db is None and _storage_instance is not None:
+        return _storage_instance
+    if db is not None and _storage_instance is not None and isinstance(_storage_instance, GridFSStorage) and getattr(_storage_instance, '_db', None) is db:
         return _storage_instance
 
     is_production = os.getenv('FLASK_ENV', 'development').lower() == 'production' or bool(os.getenv('RENDER'))
     backend_choice = os.getenv('STORAGE_BACKEND', '').strip().lower()
 
     # 1. MongoDB GridFS Storage Backend
-    if backend_choice in ('mongodb_gridfs', 'gridfs'):
+    if backend_choice in ('mongodb_gridfs', 'gridfs') or (db is not None and not backend_choice):
         try:
-            from database.db import get_db
-            db = get_db()
-            if db is None and is_production:
+            target_db = db
+            if target_db is None:
+                from database.db import get_db
+                target_db = get_db()
+            if target_db is None and is_production:
                 raise RuntimeError("Database connection not established. Verify DATABASE_URL.")
-            _storage_instance = GridFSStorage(db=db)
+            storage = GridFSStorage(db=target_db)
+            if db is None:
+                _storage_instance = storage
             print("Storage initialized: MongoDB Atlas GridFS")
-            return _storage_instance
+            return storage
         except Exception as e:
             if is_production:
                 raise RuntimeError(
