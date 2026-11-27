@@ -21,7 +21,7 @@
   }
 
   function apiBase() {
-    var PROD_FALLBACK = "https://cardioassist.onrender.com/api";
+    var PROD_FALLBACK = "https://cardioassit-final.onrender.com/api";
 
     // 1. Check window.CARDIOASSIST_CONFIG
     if (window.CARDIOASSIST_CONFIG) {

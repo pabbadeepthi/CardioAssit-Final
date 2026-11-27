@@ -1,9 +1,9 @@
 // CardioAssist Global Frontend Configuration
-// Production Backend: https://cardioassist.onrender.com/api
+// Production Backend: https://cardioassit-final.onrender.com/api
 (function () {
   "use strict";
 
-  var PRODUCTION_API_BASE = "https://cardioassist.onrender.com/api";
+  var PRODUCTION_API_BASE = "https://cardioassit-final.onrender.com/api";
   var LOCAL_DEV_API_BASE = "http://localhost:5005/api";
 
   // Check if current hostname is local development
