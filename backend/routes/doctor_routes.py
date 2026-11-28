@@ -123,7 +123,8 @@ def get_patients(current_user):
         
     return jsonify({
         "success": True,
-        "patients": patients_list
+        "patients": patients_list,
+        "total_patients": patients_col.count_documents({})
     })
 
 @doctor_bp.route('/doctor/patients/<patient_id>', methods=['GET'])

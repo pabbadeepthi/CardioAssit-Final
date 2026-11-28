@@ -66,7 +66,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     }).length;
 
     document.getElementById("stats").innerHTML =
-      stat("Total Patients", patients.length) +
+      stat("Total Patients", result.data.total_patients ?? patients.length) +
       stat("Assigned to You", myPatientsCount, true) +
       stat("High Risk Cases", high) +
       stat("Moderate Risk", moderate);
